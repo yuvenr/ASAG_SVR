@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-slate-800 rounded-xl p-8 border border-slate-700 shadow-xl">
+        
+        <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
+            <h2 class="text-xl font-bold text-emerald-400">{{ kuis.judul_kuis }}</h2>
+            <span id="indikator-progres" class="text-sm font-medium bg-slate-700 px-3 py-1 rounded text-slate-300">
+                Memuat soal...
+            </span>
+        </div>
+
+        <div id="wadah-kuis">
+            <h3 id="teks-soal" class="text-lg text-white mb-6 leading-relaxed"></h3>
+
+            <form id="form-jawaban">
+                <textarea id="input-jawaban" rows="5" placeholder="Ketikkan jawaban teknis Anda di sini..." required
+                    class="w-full bg-slate-900 border border-slate-600 rounded-lg p-4 text-white focus:border-emerald-500 focus:outline-none transition mb-4 resize-none"></textarea>
+                
+                <div class="flex justify-end">
+                    <button type="submit" id="btn-kirim" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-6 py-2.5 rounded transition flex items-center gap-2">
+                        Kirim & Lanjut
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div id="wadah-selesai" class="hidden text-center py-10">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h3 class="text-2xl font-bold text-white mb-2">Evaluasi Selesai!</h3>
+            <p class="text-slate-400 mb-8">Seluruh 20 jawaban Anda telah berhasil dianalisis oleh AI.</p>
+            <a href="/dashboard-siswa" class="bg-slate-700 hover:bg-slate-600 text-white font-medium px-6 py-2.5 rounded transition">
+                Kembali ke Dasbor
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<script id="data-kuis-mentah" type="application/json">
+    {{ daftar_soal | tojson | safe }}
+</script>
+
+<script>
+    // Ambil teks dari tag HTML rahasia di atas, lalu terjemahkan menjadi array JavaScript yang sah
+    const teksMentah = document.getElementById('data-kuis-mentah').textContent;
+    const daftarSoal = JSON.parse(teksMentah);
+    
+    let indeksSaatIni = 0;
+
+    const elTeksSoal = document.getElementById('teks-soal');
+    const elProgres = document.getElementById('indikator-progres');
+    const elInput = document.getElementById('input-jawaban');
+    const elForm = document.getElementById('form-jawaban');
+    const elBtn = document.getElementById('btn-kirim');
+    const elKuis = document.getElementById('wadah-kuis');
+    const elSelesai = document.getElementById('wadah-selesai');
+
+    function muatSoal() {
+        if (indeksSaatIni < daftarSoal.length) {
+            elTeksSoal.innerText = daftarSoal[indeksSaatIni].teks_soal;
+            elProgres.innerText = `Soal ${indeksSaatIni + 1} dari ${daftarSoal.length}`;
+            elInput.value = ''; 
+        } else {
+            elKuis.classList.add('hidden');
+            elSelesai.classList.remove('hidden');
+            elProgres.innerText = "Selesai";
+        }
+    }
+
+    muatSoal();
+
+    elForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const teksJawaban = elInput.value.trim();
+        if (!teksJawaban) return;
+
+        const teksAsli = elBtn.innerHTML;
+        elBtn.innerHTML = 'AI Menganalisis...';
+        elBtn.disabled = true;
+        elInput.disabled = true;
+
+        const dataKirim = new FormData();
+        dataKirim.append('soal_id', daftarSoal[indeksSaatIni].id);
+        dataKirim.append('teks_jawaban', teksJawaban);
+
+        try {
+            const respons = await fetch('/api/submit-jawaban', {
+                method: 'POST',
+                body: dataKirim
+            });
+            
+            if (respons.ok) {
+                indeksSaatIni++;
+                muatSoal();
+            } else {
+                alert("Terjadi kendala saat menyimpan. Silakan coba lagi.");
+            }
+        } catch (error) {
+            alert("Koneksi internet terputus.");
+        } finally {
+            elBtn.innerHTML = teksAsli;
+            elBtn.disabled = false;
+            elInput.disabled = false;
+            elInput.focus();
+        }
+    });
+</script>
+{% endblock %}

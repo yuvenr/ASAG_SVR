@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+mysql-connector-python
+bcrypt
+jinja2
+python-multipart
+joblib
+Sastrawi
+scikit-learn
+pandas
+PyJWT

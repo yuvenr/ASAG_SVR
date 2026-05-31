@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrasi Akun</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-900 text-white flex items-center justify-center min-h-screen">
+    <div class="bg-slate-800 p-8 rounded-lg shadow-md w-full max-w-md border border-emerald-500/20">
+        <h2 class="text-2xl font-bold text-center text-emerald-400 mb-6">Pendaftaran Akun Baru</h2>
+        <form action="/register" method="POST" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">Nama Lengkap</label>
+                <input type="text" name="nama_lengkap" required class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 focus:border-emerald-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Username</label>
+                <input type="text" name="username" required class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 focus:border-emerald-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Password</label>
+                <input type="password" name="password" required class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 focus:border-emerald-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Peran (Role)</label>
+                <select name="role" class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 focus:border-emerald-500 focus:outline-none text-white">
+                    <option value="siswa">Siswa</option>
+                    <option value="guru">Guru</option>
+                </select>
+            </div>
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 font-medium py-2.5 rounded transition">Daftar Akun</button>
+        </form>
+        <p class="text-sm text-center text-slate-400 mt-4">Sudah punya akun? <a href="/login" class="text-emerald-400 hover:underline">Log In</a></p>
+    </div>
+</body>
+</html>

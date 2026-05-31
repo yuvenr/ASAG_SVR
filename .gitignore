@@ -1,0 +1,14 @@
+# Lingkungan Virtual Python
+.venv/
+**/SVR/.venv/
+
+# Cache Python
+**/__pycache__/
+*.pyc
+
+# Model AI dan Dataset Besar
+*.pkl
+*.csv
+
+# Berkas Log Server
+*.log
